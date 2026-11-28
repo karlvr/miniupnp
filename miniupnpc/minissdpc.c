@@ -386,6 +386,7 @@ parseMSEARCHReply(const char * reply, int size,
 			      const char * * usn, int * usnsize)
 {
 	int a, b, i;
+	int namelen;	/* length of the header name */
 	i = 0;
 	a = i;	/* start of the line */
 	b = 0;	/* end of the "header" (position of the colon) */
@@ -413,19 +414,23 @@ parseMSEARCHReply(const char * reply, int size,
 						putchar(reply[j]);
 					}
 					putchar('\n');*/
+					/* match the whole header name, because another header can
+					 * start with the same characters, for example
+					 * LOCATION.SMARTSPEAKER.AUDIO */
+					namelen = b - a;
 					/* skip the colon and white spaces */
 					do { b++; } while(reply[b]==' ');
-					if(0==strncasecmp(reply+a, "location", 8))
+					if(namelen==8 && 0==strncasecmp(reply+a, "location", 8))
 					{
 						*location = reply+b;
 						*locationsize = i-b;
 					}
-					else if(0==strncasecmp(reply+a, "st", 2))
+					else if(namelen==2 && 0==strncasecmp(reply+a, "st", 2))
 					{
 						*st = reply+b;
 						*stsize = i-b;
 					}
-					else if(0==strncasecmp(reply+a, "usn", 3))
+					else if(namelen==3 && 0==strncasecmp(reply+a, "usn", 3))
 					{
 						*usn = reply+b;
 						*usnsize = i-b;
